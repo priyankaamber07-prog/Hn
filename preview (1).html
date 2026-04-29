@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🐼 Birthday Panda Party 🎉</title>
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    color: white;
+    background: linear-gradient(45deg, #ff758c, #ff7eb3);
+}
+
+/* 🎉 Dynamic Text */
+#dynamicText {
+    margin-top: 15px;
+    font-size: 2.8em;
+    animation: glow 1s infinite alternate;
+}
+
+@keyframes glow {
+    from { text-shadow: 0 0 10px #fff; }
+    to { text-shadow: 0 0 25px #fff, 0 0 40px yellow; }
+}
+
+/* 🎂 Cake */
+#cake {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 120px;
+    cursor: pointer;
+}
+
+#message {
+    position: absolute;
+    top: 65%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.2em;
+}
+
+/* 💌 Credit */
+#credit {
+    position: fixed;
+    bottom: 10px;
+    width: 100%;
+}
+
+/* 🐼 Pandas */
+.panda {
+    position: absolute;
+    font-size: 35px;
+    animation: dance 1s infinite alternate;
+}
+
+@keyframes dance {
+    0% { transform: rotate(-10deg) translateY(0); }
+    100% { transform: rotate(10deg) translateY(-10px); }
+}
+
+/* 🎊 Confetti */
+.confetti {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    animation: fall 2s linear forwards;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(300px) rotate(720deg);
+        opacity: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1 id="dynamicText"></h1>
+
+<div id="cake">🎂</div>
+<div id="message">Blow on the candles… or tap the cake 😏</div>
+
+<div id="credit">💌 From Priyanka</div>
+
+<!-- 🎵 Birthday Song -->
+<audio id="song" autoplay loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_115b9b3f2d.mp3?filename=happy-birthday-to-you-12660.mp3">
+</audio>
+
+<!-- 👏 Clap -->
+<audio id="clap">
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_2b2e8b9c0a.mp3?filename=applause-44774.mp3">
+</audio>
+
+<script>
+let blown = false;
+
+/* 🎉 Dynamic Text */
+const text = "🎉 HAPPY BIRTHDAY!!! 🎉";
+const el = document.getElementById("dynamicText");
+let i = 0;
+
+function typeEffect() {
+    if (i < text.length) {
+        el.innerHTML += text.charAt(i);
+        i++;
+        setTimeout(typeEffect, 80);
+    }
+}
+typeEffect();
+
+setInterval(() => {
+    el.style.color = `hsl(${Math.random()*360}, 100%, 70%)`;
+}, 300);
+
+/* 🎊 Confetti */
+function burstConfetti(amount = 150) {
+    for (let i = 0; i < amount; i++) {
+        let c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = Math.random()*window.innerWidth + "px";
+        c.style.top = Math.random()*window.innerHeight + "px";
+        c.style.background = `hsl(${Math.random()*360},100%,50%)`;
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 2000);
+    }
+}
+
+/* 🐼 Pandas */
+function spawnPandas() {
+    for (let i = 0; i < 25; i++) {
+        let p = document.createElement("div");
+        p.className = "panda";
+        p.innerHTML = "🐼";
+        p.style.left = Math.random()*window.innerWidth + "px";
+        p.style.top = Math.random()*window.innerHeight + "px";
+        p.style.animationDuration = (0.5 + Math.random()) + "s";
+        document.body.appendChild(p);
+    }
+}
+
+/* 🎂 Blow */
+function blowCandles() {
+    if (blown) return;
+    blown = true;
+
+    document.getElementById("cake").innerHTML = "🍰";
+    document.getElementById("message").innerText = "YAYYYY!!! 🎉";
+
+    document.getElementById("clap").play();
+    burstConfetti(300);
+}
+
+/* Click fallback */
+document.getElementById("cake").onclick = blowCandles;
+
+/* 🎤 Mic detection */
+navigator.mediaDevices?.getUserMedia({ audio: true })
+.then(stream => {
+    const audioCtx = new AudioContext();
+    const mic = audioCtx.createMediaStreamSource(stream);
+    const analyser = audioCtx.createAnalyser();
+    mic.connect(analyser);
+
+    const data = new Uint8Array(analyser.frequencyBinCount);
+
+    function detectBlow() {
+        analyser.getByteFrequencyData(data);
+        let volume = data.reduce((a,b)=>a+b)/data.length;
+
+        if (volume > 60) blowCandles();
+
+        requestAnimationFrame(detectBlow);
+    }
+
+    detectBlow();
+})
+.catch(() => {});
+
+/* 🚀 On load */
+burstConfetti();
+spawnPandas();
+</script>
+
+</body>
+</html>
